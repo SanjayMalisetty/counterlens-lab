@@ -8,7 +8,7 @@ A screening check compares three one-worker measurements for each version agains
 
 ## Results
 
-Both runs used PostgreSQL 16.13, a fresh cluster, the same physical machine and the same fixed randomized schedule. The second run was requested after seeing the first inconclusive result. These are descriptive replications. No pooling or selection of the best run. Each run had 69 batches of 48 measured responses. Warmup traffic was excluded. Response checks verify the account total and decompressed payload. The cluster uses a private temporary Unix socket and is stopped after collection. The HTTP server binds to loopback. API and clients are in the same process, PostgreSQL is separate.
+Both runs used PostgreSQL 16.13, a fresh cluster, the same physical machine and the same fixed randomized schedule. The second run was added after the first result proved inconclusive. These are descriptive replications. No pooling or selection of the best run. Each run had 69 batches of 48 measured responses. Warmup traffic was excluded. Response checks verify the account total and decompressed payload. The cluster uses a private temporary Unix socket and is stopped after collection. The HTTP server binds to loopback. API and clients are in the same process, PostgreSQL is separate.
 
 | Run | Condition | DB ms | Staging | Throughput change (95% interval) | Median p95 change | Held-out conclusion |
 |---|---|---:|---|---|---:|---|
@@ -32,4 +32,4 @@ Requires a non-root account, PostgreSQL 16 tools on PATH, the project virtual en
 sh demo/run_live.sh
 ```
 
-Open the printed file after the server stops. Its PostgreSQL tab uses the fresh measurements. Other tabs retain historical data. For presentations keep the recorded HTML as a clearly labeled fallback. The demo file is a report, not a live server. A failed run must not be presented as completed. Preserve the log and investigate before rerunning.
+Open the HTML file at the printed path after the server stops. The throughput tab shows the new measurements. The release comparison tab retains the recorded replay.
