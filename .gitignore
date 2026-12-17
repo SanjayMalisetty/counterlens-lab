@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env*
+*.pem
+*.egg-info/
+private/
+.DS_Store
+results/timing.json
+
+build/
+dist/

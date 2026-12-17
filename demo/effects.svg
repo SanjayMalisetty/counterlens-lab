@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 310" role="img" aria-label="Mean reduction in p95 latency and 95 percent intervals for four SQL paths">
+<rect width="900" height="310" rx="16" fill="#102d32"/>
+<g font-family="system-ui,sans-serif" fill="#f4faf8">
+<text x="28" y="40" font-size="21" font-weight="bold">How much did a second worker reduce p95 latency?</text>
+<text x="28" y="67" fill="#b0ced0">10 matched blocks per query · mean and 95% interval</text>
+<path d="M190 92v170" stroke="#567377" stroke-dasharray="4 4"/>
+<text x="190" y="286" text-anchor="middle">-80%</text>
+<path d="M310 92v170" stroke="#567377" stroke-dasharray="4 4"/>
+<text x="310" y="286" text-anchor="middle">-40%</text>
+<path d="M430 92v170" stroke="#567377" stroke-dasharray="4 4"/>
+<text x="430" y="286" text-anchor="middle">0%</text>
+<path d="M475 92v170" stroke="#ffcb76" stroke-dasharray="4 4"/>
+<text x="475" y="286" text-anchor="middle">15%</text>
+<path d="M550 92v170" stroke="#567377" stroke-dasharray="4 4"/>
+<text x="550" y="286" text-anchor="middle">40%</text>
+<path d="M670 92v170" stroke="#567377" stroke-dasharray="4 4"/>
+<text x="670" y="286" text-anchor="middle">80%</text>
+<text x="28" y="121">Saved balance</text>
+<path d="M404.64818105697384 116H471.2162693376831" stroke="#82ebcf" stroke-width="3"/>
+<circle cx="437.9322251973285" cy="116" r="6" fill="#82ebcf"/>
+<text x="755" y="121" text-anchor="end">2.64%</text>
+<text x="774" y="121" fill="#b0ced0">below target</text>
+<text x="28" y="163">Lock only</text>
+<path d="M226.81866704497844 158H572.3571953314001" stroke="#82ebcf" stroke-width="3"/>
+<circle cx="399.58793118818926" cy="158" r="6" fill="#82ebcf"/>
+<text x="755" y="163" text-anchor="end">-10.14%</text>
+<text x="774" y="163" fill="#b0ced0">unresolved</text>
+<text x="28" y="205">Scan only</text>
+<path d="M614.0601047343508 200H651.3413704200203" stroke="#82ebcf" stroke-width="3"/>
+<circle cx="632.7007375771856" cy="200" r="6" fill="#82ebcf"/>
+<text x="755" y="205" text-anchor="end">67.57%</text>
+<text x="774" y="205" fill="#b0ced0">supported</text>
+<text x="28" y="247">Lock + scan</text>
+<path d="M462.28487057495533 242H491.54042736395155" stroke="#82ebcf" stroke-width="3"/>
+<circle cx="476.91264896945347" cy="242" r="6" fill="#82ebcf"/>
+<text x="755" y="247" text-anchor="end">15.64%</text>
+<text x="774" y="247" fill="#b0ced0">unresolved</text>
+</g></svg>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CounterLens • Scaling review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#132e32;font:16px/1.5 system-ui,sans-serif}header{background:#102d32;color:white}main,.bar{width:min(1130px,94%);margin:auto}.bar,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.row,.bar{justify-content:space-between}.bar{padding:18px 0}.brand{font-size:21px;font-weight:750;letter-spacing:-.8px}.brand span{color:#82ebc3}button,select{font:inherit;font-weight:600;font-size:14px;border:1px solid #cedeDB;background:white;color:inherit;padding:11px 16px;border-radius:9px;cursor:pointer;max-width:100%}button:hover,select:hover{border-color:#0e9072}nav button{background:none;border-color:transparent;color:#c0d4d4}nav button[aria-pressed=true]{color:#fff;background:#28474b}small,.tag{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}.tag{color:#8fe1c1}main{padding:32px 0}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.6px;line-height:1.12;margin:8px 0 14px}h2{font-size:21px;letter-spacing:-.6px;margin:6px 0}p{margin:8px 0 16px}small,.muted{color:#52676a}.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:20px}article,.strip{background:white;border:1px solid #dae4e2;border-radius:16px;padding:24px;min-width:0}.strip{padding:14px 18px}.hero{background:#10363a;color:white}.hero p{color:#c9dfdf}.hero small{color:#8ce3bf}.go{background:#91efc7;color:#113b34;border:0}.pill{background:#fff1d4;color:#7e4900;padding:6px 10px;border-radius:6px;font-weight:650;font-size:13px}.signal{padding:16px 0;border-bottom:1px solid #e3ebe9}.signal:last-child{border:none}.track{background:#f0f4f3;border-radius:4px;height:9px;overflow:hidden;margin:6px 0}.track i{display:block;height:100%;background:#9bb2ba;border-radius:4px}.track i.new{background:#068674}.hero hr{border:0;border-top:1px solid #426164;margin:20px 0}.num{font-size:30px;font-weight:650;letter-spacing:-1px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}.metrics article{padding:16px}footer{font-size:13px;color:#50686a;margin-top:20px}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:12px 6px;border-bottom:1px solid #dce6e3}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}button:disabled{opacity:.5;cursor:default}details{margin-top:14px}summary{cursor:pointer}select{min-width:0}strong{font-variant-numeric:tabular-nums}
+@media(max-width:760px){.grid{grid-template-columns:1fr}nav{gap:2px}nav button{padding:8px}article{padding:16px}.bar{gap:6px}.bar>.tag{display:none}}@media print{button,nav,select{display:none}.hero,.hero p,.hero small{background:white;color:black}.grid{display:block}}
+</style>
+<header><div class="bar"><div class="brand"><span>◎</span> CounterLens</div><nav>
+<button onclick="page(0)">Release comparison</button><button onclick="page(1)">Throughput experiment</button></nav><div class="tag">Local · Read only</div></div></header>
+<template id="plot">__CHART__</template>
+<main id="app" aria-live="polite"></main>
+<script>
+"use strict";
+const {live,study}=__EVIDENCE__;
+const app=document.getElementById('app');
+const fmt=x=>x.toFixed(2), signed=x=>(x>0?'+':'')+fmt(x);
+const opt=(i,label,active)=>'<option value="'+i+'" '+(i===active?'selected':'')+'>'+label+'</option>';
+function page(n){
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ [transfer,postgres][n]();
+}
+function metrics(items){return '<div class="metrics">'+items.map(([x,y])=>'<article><div class="num">'+x+'</div>'+y+'</article>').join('')+'</div>'}
+function postgres(i=0){
+ const run=live[i];
+ const names={reference:'Original query',repeat:'Unchanged control',recompute:'Recalculate under lock'};
+ const rows=Object.entries(run.results).map(([name,r])=>'<tr><td>'+names[name]+'</td><td>'+fmt(r.db_ms)+'</td><td>'+(r.flag?'Recheck':'No flag')+'</td><td>'+r.stage_gain.map(x=>signed(x)+'%').join(' / ')+'</td><td>'+(r.stage_pass?'Pass':'Review')+'</td><td>'+signed(r.gain)+'%</td><td>'+fmt(r.lower)+' to '+fmt(r.upper)+'</td><td>'+signed(r.p95_change)+'%</td><td><b>'+r.verdict+'</b></td></tr>').join('');
+ app.innerHTML='<small>Recorded local experiment / PostgreSQL '+Math.floor(run.postgres/10000)+'</small><h1>Does a second worker still help?</h1>'+
+ '<select aria-label="Recorded experiment" onchange="postgres(+this.value)">'+live.map((_,k)=>opt(k,'Recorded run '+(k+1),i)).join('')+'</select><p>The API returns the same report. The new query sums 500,000 rows while holding a lock instead of reading a saved balance.</p>'+
+ '<div class="grid"><article><small>Instruction under test</small><h2>1 → 2 application workers</h2><p>Require at least 15% more throughput without more than 10% higher p95 latency. Six concurrent HTTP clients requested reports. All responses were checked.</p></article>'+
+ '<article class="hero"><small>Screen before retesting</small><h2>'+fmt(run.results.reference.db_ms)+' → '+fmt(run.results.recompute.db_ms)+' ms per DB transaction</h2><p>'+(run.results.recompute.flag?'Recheck the instruction.':'No change beyond the screening limits.')+' The screen measures database time. Separate trials measure whether scaling works.</p></article></div><br>'+
+ '<article class="scroll"><table><tr><th>API version</th><th>DB ms</th><th>Screen</th><th>Staging gains</th><th>Staging</th><th>Gain</th><th>95% CI (%)</th><th>p95 Δ</th><th>Validation</th></tr>'+rows+'</table></article>'+
+ '<footer>Three screening batches, two staging pairs and eight held-out pairs per version. Gain is mean throughput change. p95 Δ is median tail latency change. Intervals describe repeats on one machine. All versions were tested regardless of flag. This is a controlled workload, not evidence of production savings.</footer>'
+}
+function transfer(name='recompute'){
+ const names={reference:'Saved balance · control',lock:'Lock only',scan:'Scan only',recompute:'Lock + scan'};
+ const r=study.effects[name], ci=v=>fmt(v.lower)+' to '+fmt(v.upper);
+ const rows=r.pairs.map(p=>'<tr><td>'+p.block+'</td>'+[p.old_one,p.old_two,p.new_one,p.new_two].map(t=>'<td>'+fmt(t)+'</td>').join('')+'</tr>').join('');
+ const rules={reuse:'Reuse old result',all:'Retest every variant',query_diff:'Query changed',db_time:'DB time increased',lock_and_scan:'Lock + scan rule'};
+ const plans=Object.entries(study.policies).map(([k,v])=>'<tr><td>'+rules[k]+'</td><td>'+v.pairs+'</td><td>'+v.missed+'</td><td>'+v.wasted+'</td><td>'+fmt(v.regret)+'</td></tr>').join('');
+ app.innerHTML='<small>Release comparison / Public demand · local measurements</small><h1>Did this release change the value of scaling?</h1>'+
+ '<div class="row strip"><b>One → two API workers · target &gt;15% lower p95 latency</b><select aria-label="SQL path" onchange="transfer(this.value)">'+Object.entries(names).map(([k,v])=>opt(k,v,name)).join('')+'</select></div>'+
+ metrics([[signed(r.before.average)+'%','Original latency reduction'],[signed(r.after.average)+'%','Selected latency reduction'],[signed(r.erosion.average)+' pp','Benefit lost'],[r.decision,'Against 15% target']])+
+ '<div class="grid"><article><small>10 matched validation blocks</small><h2>How much did scaling help?</h2><p>Earlier benefit, 95% interval <b>'+ci(r.before)+'%</b></p><p>Selected benefit, 95% interval <b>'+ci(r.after)+'%</b></p><p>Benefit lost, 95% interval <b>'+ci(r.erosion)+' pp</b></p><button onclick="exportPairs(\''+name+'\')">Download pairs ↓</button></article>'+
+ '<article class="hero"><small>What can we conclude?</small><h2>'+(r.material_erosion?'Benefit fell by over 15 points':'Large loss not established')+'</h2><p>Positive reduction means faster responses. A release can weaken the benefit while scaling still helps. Unresolved means the interval includes the target.</p><p>Historical AWS traffic shaped '+study.requests+' local requests. All performance results came from the local test machine.</p></article></div>'+
+ document.getElementById('plot').innerHTML+
+ '<details><summary>Inspect paired p95 values (ms)</summary><article class="scroll"><table><tr><th>Block</th><th>Old ×1</th><th>Old ×2</th><th>Selected ×1</th><th>Selected ×2</th></tr>'+rows+'</table></article></details>'+
+ '<br><article class="scroll"><h2>Which checks earned their cost?</h2><p>Fixed rules across all three changed paths. Four early blocks informed each decision. Ten later blocks per path scored it.</p><table><tr><th>Rule</th><th>Extra pairs</th><th>Missed gains</th><th>Unnecessary changes</th><th>Mean regret (pp)</th></tr>'+plans+'</table></article>'+
+ '<footer>Regret = distance from 15% on wrong decisions, zero otherwise. All tests actually ran. Counts estimate what each rule would request beyond common observations. This is one historical CloudWatch series compressed in time and volume, not AWS scaling results. Intervals are descriptive. SHA-256 prefix '+study.sha256.slice(0,16)+'</footer>';
+}
+function exportPairs(name){
+ const rows=study.effects[name].pairs,fields=Object.keys(rows[0]);
+ const csv=[fields.join(','),...rows.map(r=>fields.map(k=>r[k]).join(','))].join('\n')+'\n';
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download=name+'-pairs.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+page(0);
+</script></html>
